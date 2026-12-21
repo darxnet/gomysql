@@ -152,7 +152,8 @@ func TestDiff(t *testing.T) {
 }
 
 // intended changes the reference values where gomysql differs on purpose:
-// an any gets uint64 for BIGINT UNSIGNED in both protocols and for BIT,
+// an any gets uint64 for BIGINT UNSIGNED in both protocols (go-sql-driver
+// gives int64, or decimal bytes past MaxInt64) and for BIT,
 // json.RawMessage for JSON (MySQL only: MariaDB sends it as LONGTEXT), and
 // a string for other text.
 func intended(typ string, dest any, proto string, jsonType bool, want []any) []any {
@@ -165,7 +166,7 @@ func intended(typ string, dest any, proto string, jsonType bool, want []any) []a
 
 	for i, v := range out {
 		switch {
-		case strings.HasPrefix(typ, "BIGINT UNSIGNED") && proto == "binary":
+		case strings.HasPrefix(typ, "BIGINT UNSIGNED"):
 			switch n := v.(type) {
 			case int64:
 				out[i] = uint64(n)
